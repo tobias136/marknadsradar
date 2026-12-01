@@ -57,14 +57,14 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.parseColor("#0A0E14"))
+        root.setBackgroundColor(Color.parseColor("#E9F0F2"))
         root.fitsSystemWindows = true
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0A0E14"))
+        web.setBackgroundColor(Color.parseColor("#E9F0F2"))
         web.visibility = android.view.View.INVISIBLE
         status = TextView(this).apply {
             text = "Startar Marknadsradar…"
-            setTextColor(Color.parseColor("#E6EDF3"))
+            setTextColor(Color.parseColor("#0E2330"))
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)

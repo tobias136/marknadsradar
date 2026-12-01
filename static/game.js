@@ -28,8 +28,8 @@ function announce(s) {
   G.state = s;
   renderGameChip();
   (s.new || []).forEach((n, i) => setTimeout(() => {
-    if (n.type === 'level') toast('🏆 ' + n.title);
-    else if (n.type === 'badge') toast('🎖 Märke: ' + n.title);
+    if (n.type === 'level') toast('Ny nivå: ' + n.title);
+    else if (n.type === 'badge') toast('Märke: ' + n.title);
     else toast('✓ Uppdrag klart: ' + n.title + (n.xp ? ' (+' + n.xp + ' p)' : ''));
   }, i * 900));
   if (S.tab === 'game' && (s.new || []).length) renderView();
@@ -41,7 +41,7 @@ function renderGameChip() {
   const a = document.getElementById('actions');
   if (!a) return;
   if (!chip) { chip = document.createElement('button'); chip.id = 'game-chip'; chip.className = 'btn chip-game'; chip.onclick = () => { S.tab = 'game'; renderTabs(); renderView(); }; a.prepend(chip); }
-  chip.innerHTML = `🎓 Nivå ${G.state.level}: ${esc(G.state.rank)} <span class="mut">· ${G.state.xp} p</span>`;
+  chip.innerHTML = `Nivå ${G.state.level}: ${esc(G.state.rank)} <span class="mut">· ${G.state.xp} p</span>`;
 }
 
 function gameTabs() { return G.enabled ? [['game', 'Karriär']] : []; }

@@ -1,5 +1,5 @@
 /* Service worker: sparar appens skal så den startar direkt. API-anrop och kursdata cachas aldrig. */
-const CACHE = 'marknadsradar-shell-v1';
+const CACHE = 'marknadsradar-shell-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -133,3 +133,11 @@ static/           gränssnittet (HTML/CSS/JS; glossary.js är ordlistan, views2.
 data/             skapas vid körning: databas + export
 ```
 Ta bort `data/marknadsradar.db` för att börja om från förvalda listor.
+
+
+## Utseende
+
+Gränssnittet har formspråket "sjökort": ljus havsyta, bläckblå text, en accentfärg (sjömärkesmagenta) och grönt/rött bara för upp/ned. Rubriker sätts i kursiv serif (Newsreader), allt annat i Schibsted Grotesk. Båda typsnitten ligger i `static/fonts/` (SIL Open Font License, se `OFL-fonts.txt`) så appen fungerar utan nätverk.
+
+- Färger och mått styrs av variablerna överst i `static/style.css`. Färger i diagram hämtas från samma palett i `app.js` (`PALETTE`, `Chart.defaults`).
+- Flikarna är grupperade (Marknad, Mina pengar, Lär dig, Verktyg). På skärmar under 860 px blir de en nedre meny med fyra val och "Mer"; listbytet sker genom att trycka på rubriken.

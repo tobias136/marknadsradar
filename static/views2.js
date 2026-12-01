@@ -50,7 +50,7 @@ async function viewBacktest(v, rid) {
     <td>${st.beat == null ? '–' : nf(st.beat, 0) + ' %'}</td><td class="${cls(extra)}">${extra === '' || extra == null ? '–' : pp(extra, 2)}</td></tr>`;
   const s = r.strategy;
   body.innerHTML = `
-    <div class="invalid" style="margin:0 0 14px;border-color:${lvl === 'pos' ? 'rgba(47,192,122,.4)' : lvl === 'neg' ? 'rgba(240,96,93,.4)' : 'rgba(232,179,74,.3)'}">
+    <div class="invalid" style="margin:0 0 14px;border-color:${lvl === 'pos' ? 'rgba(14,150,108,.4)' : lvl === 'neg' ? 'rgba(214,70,40,.4)' : 'rgba(184,140,20,.3)'}">
       <b>Slutsats${info('zscore')}:</b> ${esc(r.edge.text || '')}</div>
     <div class="small mut" style="margin-bottom:8px">${r.tickers_used} av ${r.tickers_total} värdepapper hade tillräcklig historik · ${r.samples.toLocaleString('sv-SE')} dag-observationer · framåt ${r.horizon} handelsdagar${r.skipped.length ? ` · för lite historik: ${esc(r.skipped.join(', '))}` : ''}</div>
     <div class="tbl-scroll"><table><thead><tr><th class="l">Betyg den dagen</th><th>Dagar</th><th>Oberoende ≈</th><th>Snitt efteråt${info('forward')}</th><th>Andel positiva${info('hitrate')} (95 %-intervall)</th><th>Slog indexet</th><th>Mot alla dagar</th></tr></thead><tbody>
@@ -77,11 +77,11 @@ async function viewBacktest(v, rid) {
   mkChart('ch-bt', {
     type: 'line',
     data: { labels: r.curve.dates, datasets: [
-      { label: 'Strategi (jämnt viktat)', data: r.curve.strategy, borderColor: '#5aa0ff', borderWidth: 2, pointRadius: 0 },
-      { label: 'Bara äga (jämnt viktat)', data: r.curve.buyhold, borderColor: '#e8b34a', borderWidth: 2, pointRadius: 0, borderDash: [5, 4] }] },
+      { label: 'Strategi (jämnt viktat)', data: r.curve.strategy, borderColor: '#1b5e8c', borderWidth: 2, pointRadius: 0 },
+      { label: 'Bara äga (jämnt viktat)', data: r.curve.buyhold, borderColor: '#d98e04', borderWidth: 2, pointRadius: 0, borderDash: [5, 4] }] },
     options: { maintainAspectRatio: false, animation: { duration: 250 }, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
-      scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } }, y: { position: 'right', grid: { color: '#1d2736' } } } },
+      scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } }, y: { position: 'right', grid: { color: '#d5e1e5' } } } },
   });
 }
 

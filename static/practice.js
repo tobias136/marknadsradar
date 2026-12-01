@@ -1,7 +1,7 @@
 /* Öva (genererade övningar) och Övningsportfölj (pappershandel). Använder hjälpare från app.js (esc, nf, pct, cls, api, dialog, toast ...). */
 
 const PR = { mode: null, kind: 'all', sess: { n: 0, ok: 0 }, horizon: 120, ticker: null };
-const PCOL = { price: '#5aa0ff', sma50: '#e8b34a', sma200: '#b07cf0', bench: '#9aa4b2', future: '#2fc07a' };
+const PCOL = { price: '#1b5e8c', sma50: '#d98e04', sma200: '#6b4fb3', bench: '#7a8e98', future: '#0a7554' };
 
 /* ------------------------------------------------------------------ SVG-diagram */
 function svgPanel(panel, o = {}) {
@@ -24,18 +24,18 @@ function svgPanel(panel, o = {}) {
   let g = '';
   for (let k = 0; k <= 4; k++) {
     const v = lo + (hi - lo) * k / 4, y = Y(v);
-    g += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#243044" stroke-width="1"/><text x="${L - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#8995a8">${nf(v, dec)}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d5e1e5" stroke-width="1"/><text x="${L - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#4b616e">${nf(v, dec)}</text>`;
   }
-  (panel.hlines || []).forEach(h => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="#e8b34a" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${W - R - 4}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#e8b34a">${esc(h.label)}</text>`; });
-  panel.series.forEach(s => { g += `<path d="${path(s.y)}" fill="none" stroke="${PCOL[s.cls] || '#5aa0ff'}" stroke-width="${s.cls === 'price' ? 1.8 : 1.4}" ${s.dash ? 'stroke-dasharray="4 3"' : ''}/>`; });
+  (panel.hlines || []).forEach(h => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="#d98e04" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${W - R - 4}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#d98e04">${esc(h.label)}</text>`; });
+  panel.series.forEach(s => { g += `<path d="${path(s.y)}" fill="none" stroke="${PCOL[s.cls] || '#1b5e8c'}" stroke-width="${s.cls === 'price' ? 1.8 : 1.4}" ${s.dash ? 'stroke-dasharray="4 3"' : ''}/>`; });
   if (fut) {
     const x0 = X(hist - 1);
-    g += `<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${T}" y2="${H - B}" stroke="#5d6a7f" stroke-dasharray="3 3"/><text x="${(x0 + 5).toFixed(1)}" y="${T + 10}" font-size="11" fill="#8995a8">här köper du</text>`;
+    g += `<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${T}" y2="${H - B}" stroke="#7a8e98" stroke-dasharray="3 3"/><text x="${(x0 + 5).toFixed(1)}" y="${T + 10}" font-size="11" fill="#4b616e">här köper du</text>`;
     g += `<path d="${path([panel.series[0].y[hist - 1]].concat(fut), hist - 1)}" fill="none" stroke="${PCOL.future}" stroke-width="1.8"/>`;
-    if (o.exit) g += `<circle cx="${X(hist - 1 + o.exit.day).toFixed(1)}" cy="${Y(o.exit.price).toFixed(1)}" r="5" fill="#f0605d" stroke="#0c1016" stroke-width="1.5"/>`;
+    if (o.exit) g += `<circle cx="${X(hist - 1 + o.exit.day).toFixed(1)}" cy="${Y(o.exit.price).toFixed(1)}" r="5" fill="#c2381a" stroke="#ffffff" stroke-width="1.5"/>`;
   }
-  if (o.hline != null) g += `<line x1="${L}" x2="${W - R}" y1="${Y(o.hline).toFixed(1)}" y2="${Y(o.hline).toFixed(1)}" stroke="#f0605d" stroke-dasharray="6 4" stroke-width="1.6"/><text x="${L + 4}" y="${(Y(o.hline) - 5).toFixed(1)}" font-size="11.5" fill="#f0605d">${esc(o.hlineLabel || '')}</text>`;
-  const leg = panel.series.length > 1 ? `<div class="svg-leg">${panel.series.map(s => `<span><i style="background:${PCOL[s.cls] || '#5aa0ff'}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+  if (o.hline != null) g += `<line x1="${L}" x2="${W - R}" y1="${Y(o.hline).toFixed(1)}" y2="${Y(o.hline).toFixed(1)}" stroke="#c2381a" stroke-dasharray="6 4" stroke-width="1.6"/><text x="${L + 4}" y="${(Y(o.hline) - 5).toFixed(1)}" font-size="11.5" fill="#c2381a">${esc(o.hlineLabel || '')}</text>`;
+  const leg = panel.series.length > 1 ? `<div class="svg-leg">${panel.series.map(s => `<span><i style="background:${PCOL[s.cls] || '#1b5e8c'}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
   return `<div class="svgwrap">${panel.title ? `<div class="svg-title">${esc(panel.title)}</div>` : ''}<svg class="svgchart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>${leg}</div>`;
 }
 function panelsHTML(chart, extra = {}) {
@@ -51,6 +51,26 @@ function panelsHTML(chart, extra = {}) {
 }
 
 /* ------------------------------------------------------------------ Öva: nav */
+const PR_ICON = {
+  chart: '<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/>',
+  risk: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M8 16h1M12 16h1"/>',
+  flaw: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  stopex: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M8 12h8"/>',
+  stopsim: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+  cards: '<rect x="4" y="8" width="14" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9"/>',
+  stress: '<path d="M3 6l6 6 4-4 8 8"/><path d="M15 16h6v-6"/>',
+  spur: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  luck: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  bias: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  playbook: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  monthly: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  riskpanel: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  stats: '<path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/>',
+  rules: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  profile: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 2-2 3-2s2.4.4 3 2M15 10h3M15 14h3"/>',
+  __paper: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M16 15h2"/>',
+};
+const prIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${PR_ICON[k] || ''}</svg>`;
 const PR_MODES = [
   ['chart', '📈', 'Läs diagrammet', 'Frågor om riktiga diagram med dolda namn: medelvärden, RSI, nedgång, volatilitet, toppar och relativ styrka.', 'chart'],
   ['risk', '🧮', 'Riskräknaren', 'Räkna positionsstorlek, R-multiplar och förväntat värde. Nya tal varje gång.', 'risk'],
@@ -94,10 +114,10 @@ async function viewPractice(v, rid) {
       if (['riskpanel', 'stats', 'rules', 'profile'].includes(k)) return '';
       return s.n ? `${s.n} gjorda · ${s.recent_n ? nf(s.recent_correct / s.recent_n * 100, 0) + ' % rätt senaste ' + s.recent_n : ''}` : 'Inte påbörjad';
     };
-    const cardH = ([k, ic, t, d, sk]) => `<div class="card pr-card" data-m="${k}"><div class="pr-ic">${ic}</div><h4>${esc(t)}</h4><div class="mut small">${esc(d)}</div><div class="pr-stat">${esc(line(sk))}</div><button class="btn primary sm">${PR_TOOLS.some(x => x[0] === k) ? 'Öppna' : 'Starta'}</button></div>`;
+    const cardH = ([k, ic, t, d, sk]) => `<div class="card pr-card" data-m="${k}"><div class="pr-ic">${prIcon(k)}</div><h4>${esc(t)}</h4><div class="mut small">${esc(d)}</div><div class="pr-stat">${esc(line(sk))}</div><button class="btn primary sm">${PR_TOOLS.some(x => x[0] === k) ? 'Öppna' : 'Starta'}</button></div>`;
     v.innerHTML = guide('practice') + `<h3 class="sec-h">Övningar</h3><div class="pr-grid">${PR_MODES.map(cardH).join('')}</div>
       <h3 class="sec-h">Handlarens verktyg</h3><div class="pr-grid">${PR_TOOLS.map(cardH).join('')}
-      <div class="card pr-card" data-m="__paper"><div class="pr-ic">🧾</div><h4>Övningsportfölj</h4><div class="mut small">Handla med låtsaspengar till riktiga kurser. Varje köp kräver tes, stopp och rätt storlek. Du får processpoäng, inte vinstpoäng.</div><div class="pr-stat">Egen flik</div><button class="btn primary sm">Öppna</button></div></div>
+      <div class="card pr-card" data-m="__paper"><div class="pr-ic">${prIcon('__paper')}</div><h4>Övningsportfölj</h4><div class="mut small">Handla med låtsaspengar till riktiga kurser. Varje köp kräver tes, stopp och rätt storlek. Du får processpoäng, inte vinstpoäng.</div><div class="pr-stat">Egen flik</div><button class="btn primary sm">Öppna</button></div></div>
       <div class="disclaimer">Övningarna är utbildning, inte råd. Poäng i spelläget ges för att du övar och för objektiva facit, aldrig för vinst på enskilda kursrörelser.</div>`;
     bindGuides();
     $$('.pr-card').forEach(c => c.onclick = () => { if (c.dataset.m === '__paper') { S.tab = 'paper'; renderTabs(); renderView(); return; } PR.mode = c.dataset.m; PR.sess = { n: 0, ok: 0 }; renderView(); });
@@ -362,13 +382,13 @@ function ciBar(lo, mean, hi, o = {}) {
   const W = 360, H = 46, pad = 14, y = 16;
   const a = Math.min(lo, o.min != null ? o.min : -0.5, mean), b = Math.max(hi, o.max != null ? o.max : 0.5, mean);
   const x = v => pad + (v - a) / (b - a) * (W - 2 * pad);
-  const col = lo > 0 ? '#2fc07a' : hi < 0 ? '#f0605d' : '#e8b34a';
-  const lab = (v, anchor = 'middle') => `<text x="${x(v)}" y="${H - 4}" text-anchor="${anchor}" fill="#8995a8" font-size="10">${nf(v, 2)}</text>`;
+  const col = lo > 0 ? '#0a7554' : hi < 0 ? '#c2381a' : '#d98e04';
+  const lab = (v, anchor = 'middle') => `<text x="${x(v)}" y="${H - 4}" text-anchor="${anchor}" fill="#4b616e" font-size="10">${nf(v, 2)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="cibar" role="img" aria-label="Intervall ${nf(lo, 2)} till ${nf(hi, 2)}">
-    <line x1="${x(0)}" x2="${x(0)}" y1="3" y2="${y + 10}" stroke="#8995a8" stroke-dasharray="3 3"/>
+    <line x1="${x(0)}" x2="${x(0)}" y1="3" y2="${y + 10}" stroke="#4b616e" stroke-dasharray="3 3"/>
     <line x1="${x(lo)}" x2="${x(hi)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".85"/>
-    <circle cx="${x(mean)}" cy="${y}" r="5" fill="#e8ecf3"/>
-    <text x="${x(0)}" y="${H - 4}" text-anchor="middle" fill="#8995a8" font-size="10">0</text>
+    <circle cx="${x(mean)}" cy="${y}" r="5" fill="#0e2330"/>
+    <text x="${x(0)}" y="${H - 4}" text-anchor="middle" fill="#4b616e" font-size="10">0</text>
     ${lab(lo, 'end')}${lab(hi, 'start')}</svg>`;
 }
 function rCurve(ys) {
@@ -377,8 +397,8 @@ function rCurve(ys) {
   const pts = [0, ...ys];
   const lo = Math.min(...pts), hi = Math.max(...pts), sp = (hi - lo) || 1;
   const X = i => L + i / (pts.length - 1) * (W - L - R), Y = v => T + (1 - (v - lo) / sp) * (H - T - B);
-  return `<svg viewBox="0 0 ${W} ${H}" class="svgchart" style="width:100%;max-width:${W}px"><line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5d6a7f" stroke-dasharray="3 3"/>
-    <polyline fill="none" stroke="#5aa0ff" stroke-width="2" points="${pts.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="svgchart" style="width:100%;max-width:${W}px"><line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7a8e98" stroke-dasharray="3 3"/>
+    <polyline fill="none" stroke="#1b5e8c" stroke-width="2" points="${pts.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/></svg>`;
 }
 const stat = (label, val, sub = '') => `<div class="card statc"><div class="mut small">${label}</div><div class="big">${val}</div>${sub ? `<div class="small mut">${sub}</div>` : ''}</div>`;
 
@@ -562,7 +582,7 @@ async function modeProfile(body) {
   body.innerHTML = `<div class="profhead"><div><div class="mut small">Status</div><div class="big">${esc(d.label)}</div></div>
       <div class="mut small" style="max-width:520px">${esc(d.disclaimer)}</div></div>
     <h4 style="margin:14px 0 6px">Krav för <i>Visad professionell process</i>${info('profile')}</h4>
-    <div class="tbl-scroll"><table><tbody>${d.reqs.map(r => `<tr><td class="l">${r.ok ? '✅' : '⬜'} ${esc(r.label)}</td><td class="${r.ok ? 'pos' : 'mut'}">${esc(r.have)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tbl-scroll"><table><tbody>${d.reqs.map(r => `<tr><td class="l">${r.ok ? '✓' : '○'} ${esc(r.label)}</td><td class="${r.ok ? 'pos' : 'mut'}">${esc(r.have)}</td></tr>`).join('')}</tbody></table></div>
     <div class="hint" style="margin-top:6px">Inget av kraven handlar om att tjäna pengar. Kraven är tid, antal, process, risk och ärlighet.</div>
     <h4 style="margin:16px 0 6px">Siffrorna</h4>
     ${s.n ? `<div class="cards">${stat('Affärer', s.n, `${d.months_with_trades} månader med stängda affärer`)}${stat('Snitt per affär', sgn(s.mean_r) + ' R', `intervall ${sgn(s.r_lo)} till ${sgn(s.r_hi)}`)}${stat('Träffandel', nf(s.win_rate, 0) + ' %', `intervall ${nf(s.win_lo, 0)}–${nf(s.win_hi, 0)} %`)}${stat('Processsnitt, senaste 30', d.process_last30 == null ? '–' : nf(d.process_last30, 0), 'av 100')}${stat('Längsta förlustserie', s.longest_losing + ' st', `normalt ca ${s.typical_losing}`)}${stat('Spelbok och granskning', `${d.monthly_n} granskningar`, d.playbook.complete ? 'Spelbok komplett' : 'Spelbok saknas')}</div>

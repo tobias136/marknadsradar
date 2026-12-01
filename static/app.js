@@ -20,7 +20,7 @@ const SCALE = { r_1d: 3, r_1w: 6, r_1m: 10, r_3m: 18, r_6m: 28, r_ytd: 35, r_1y:
 function heat(v, key) {
   if (v == null) return '';
   const a = (0.10 + 0.62 * Math.min(Math.abs(v) / (SCALE[key] || 10), 1)).toFixed(2);
-  return v >= 0 ? `background:rgba(47,192,122,${a})` : `background:rgba(240,96,93,${a})`;
+  return v >= 0 ? `background:rgba(14,150,108,${a})` : `background:rgba(214,70,40,${a})`;
 }
 const PER = [['r_1d', '1d'], ['r_1w', '1v'], ['r_1m', '1m'], ['r_3m', '3m'], ['r_6m', '6m'], ['r_ytd', 'I år'], ['r_1y', '1 år']];
 // Tooltip med jämförelsedag och startkurs för en periodavkastning (t.ex. r_1m).
@@ -32,7 +32,7 @@ function baseTip(t, kk, cur) {
   return ` title="${esc('Jämförs med stängningskursen ' + ds + ': ' + nf(b[1], 2) + (cur ? ' ' + cur : ''))}"`;
 }
 const info = k => (typeof GLOSSARY !== 'undefined' && GLOSSARY[k]) ? `<span class="info" data-k="${k}" tabindex="0" role="button" aria-label="Förklaring">?</span>` : '';
-const PALETTE = ['#5aa0ff', '#2fc07a', '#e8b34a', '#b07cff', '#ff7aa2', '#4fd1c5', '#f08a4b', '#a3c653', '#7fb2ff', '#e26d5c', '#c9d1e0', '#8d7bff'];
+const PALETTE = ['#1b5e8c', '#b0145c', '#d98e04', '#0a7554', '#6b4fb3', '#0f9bb0', '#c2381a', '#7a8e98', '#8a5b00', '#4d8a2b', '#d0549a', '#3b4a8f'];
 
 async function api(path, opts = {}) {
   const init = { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json' } };
@@ -55,10 +55,10 @@ function spark(arr) {
   const w = 84, h = 24, min = Math.min(...arr), max = Math.max(...arr);
   const pts = arr.map((v, i) => `${(i / (arr.length - 1) * w).toFixed(1)},${(h - 1 - (v - min) / ((max - min) || 1) * (h - 2)).toFixed(1)}`).join(' ');
   const up = arr[arr.length - 1] >= arr[0];
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${up ? '#2fc07a' : '#f0605d'}" stroke-width="1.5" points="${pts}"/></svg>`;
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${up ? '#0a7554' : '#c2381a'}" stroke-width="1.5" points="${pts}"/></svg>`;
 }
-Chart.defaults.color = '#8995a8';
-Chart.defaults.borderColor = '#243044';
+Chart.defaults.color = '#4b616e';
+Chart.defaults.borderColor = '#d5e1e5';
 Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 const charts = {};
 function mkChart(id, config) {
@@ -73,6 +73,7 @@ function dialog(html, onMount, cls = '') {
   d.className = cls;
   d.innerHTML = html;
   d.showModal();
+  d.onclick = e => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); };
   d.addEventListener('close', () => { d.innerHTML = ''; }, { once: true });
   onMount && onMount(d);
   return d;
@@ -193,9 +194,9 @@ const GUIDES = {
   glossary: () => `<p>Här finns förklaringar till allt i appen, även funktioner som är planerade. Sök på ett ord eller bläddra per kategori. Varje förklaring har <i>I korthet</i>, <i>Vad är det</i>, <i>Så läser du det</i>, <i>Exempel</i> och <i>Tänk på</i>. Exemplen har påhittade siffror.</p>`,
 };
 function guide(tab) {
-  let open = true;
-  try { open = localStorage.getItem('mr_guide_' + tab) !== 'closed'; } catch (e) { /* ok */ }
-  return `<details class="guide" data-g="${tab}" ${open ? 'open' : ''}><summary>💡 Så läser du den här sidan</summary><div class="guide-body">${GUIDES[tab]()}</div></details>`;
+  let open = !isMobile();
+  try { const v = localStorage.getItem('mr_guide_' + tab); if (v) open = v === 'open'; } catch (e) { /* ok */ }
+  return `<details class="guide" data-g="${tab}" ${open ? 'open' : ''}><summary>Så läser du den här sidan</summary><div class="guide-body">${GUIDES[tab]()}</div></details>`;
 }
 function bindGuides() {
   $$('details.guide').forEach(d => d.addEventListener('toggle', () => { try { localStorage.setItem('mr_guide_' + d.dataset.g, d.open ? 'open' : 'closed'); } catch (e) { /* ok */ } }));
@@ -216,6 +217,7 @@ const curList = () => S.lists.find(l => l.id === S.listId);
 // -------------------------------------------------------------------- ramverk
 async function init() {
   $('#btn-new-list').onclick = newListDialog;
+  onAct($('#title'), () => { if (isMobile() && S.lists.length) listSheet(); });
   await loadStatus();
   await loadLists();
   if (typeof gameInit === 'function') await gameInit();
@@ -248,27 +250,74 @@ function renderSidebar() {
   $('#lists').innerHTML = S.lists.map(l => `<div class="list-item ${l.id === S.listId ? 'active' : ''}" data-id="${l.id}"><span>${esc(l.name)}</span><span class="cnt">${l.items.length}</span></div>`).join('');
   $$('#lists .list-item').forEach(el => el.onclick = () => { S.listId = +el.dataset.id; S.groupFilter = null; renderSidebar(); renderChrome(); renderView(); });
 }
+const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+// Flikarna grupperas efter vad man vill göra. På mobilen visas fyra i nedre raden, resten under "Mer".
+const TAB_GROUPS = [['Marknad', ['overview', 'compare', 'reports', 'stock', 'samband', 'macro', 'backtest']], ['Mina pengar', ['portfolio', 'journal', 'paper']], ['Lär dig', ['practice', 'game', 'glossary']], ['Verktyg', ['claude']]];
+const TAB_PRIMARY = ['overview', 'stock', 'portfolio', 'practice'];
+const TAB_ICON = {
+  overview: '<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>',
+  compare: '<path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/>',
+  reports: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+  stock: '<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/>',
+  samband: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-3.7M8.3 13l7.4 3.7"/>',
+  macro: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 3.2 3.4 14.8 0 18M12 3c-3.4 3.2-3.4 14.8 0 18"/>',
+  backtest: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/><path d="M12 8v4l3 2"/>',
+  portfolio: '<path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 1 1 9 3.5"/>',
+  journal: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  paper: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M16 15h2"/>',
+  practice: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  game: '<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8z"/>',
+  glossary: '<path d="M4 19l4.5-13L13 19M5.8 14.5h5.4M15 19l3-8 3 8M16 16.5h4"/>',
+  claude: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/>',
+  more: '<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',
+};
+const tabIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k] || ''}</svg>`;
+function tabGroups() {
+  const all = Object.fromEntries(allTabs());
+  return TAB_GROUPS.map(([g, ks]) => [g, ks.filter(k => all[k]).map(k => [k, all[k]])]).filter(([, ks]) => ks.length);
+}
+const tabItem = (k, l, cls = '') => `<div class="tab ${S.tab === k ? 'active' : ''} ${cls}" data-k="${k}" role="button" tabindex="0">${tabIcon(k)}<span>${l}</span></div>`;
+function goTab(k) { S.tab = k; renderTabs(); renderView(); const m = $('main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); }
+function onAct(el, fn) { el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }; }
 function renderTabs() {
-  $('#tabs').innerHTML = allTabs().map(([k, l]) => `<div class="tab ${S.tab === k ? 'active' : ''}" data-k="${k}">${l}</div>`).join('');
-  $$('#tabs .tab').forEach(el => el.onclick = () => { S.tab = el.dataset.k; renderTabs(); renderView(); });
+  const groups = tabGroups(), names = Object.fromEntries(allTabs());
+  const secondary = !TAB_PRIMARY.includes(S.tab);
+  $('#tabs').innerHTML = groups.map(([g, ks]) => `<div class="grp"><div class="gl">${g}</div>${ks.map(([k, l]) => tabItem(k, l, TAB_PRIMARY.includes(k) ? 'p' : '')).join('')}</div>`).join('')
+    + `<div class="tab more ${secondary ? 'active' : ''}" id="tab-more" role="button" tabindex="0">${tabIcon('more')}<span>${secondary && names[S.tab] ? esc(names[S.tab]) : 'Mer'}</span></div>`;
+  $$('#tabs .tab[data-k]').forEach(el => onAct(el, () => goTab(el.dataset.k)));
+  onAct($('#tab-more'), moreSheet);
+}
+function moreSheet() {
+  dialog(`<h3>Alla vyer</h3><div class="sheet-list">${tabGroups().map(([g, ks]) => `<div class="gl">${g}</div>${ks.map(([k, l]) => tabItem(k, l)).join('')}`).join('')}</div>`, d => {
+    $$('.tab', d).forEach(el => onAct(el, () => { d.close(); goTab(el.dataset.k); }));
+  });
+}
+function listSheet() {
+  dialog(`<h3>Bevakningslistor</h3><div class="sheet-list">${S.lists.map(l => `<div class="list-item ${l.id === S.listId ? 'active' : ''}" data-id="${l.id}" role="button" tabindex="0"><span>${esc(l.name)}</span><span class="cnt">${l.items.length}</span></div>`).join('')}</div>
+    <div class="dlg-actions"><button class="btn" id="d-new">+ Ny lista</button><button class="btn" id="d-close">Stäng</button></div>`, d => {
+    $$('.list-item', d).forEach(el => onAct(el, () => { d.close(); S.listId = +el.dataset.id; S.groupFilter = null; renderSidebar(); renderChrome(); renderView(); }));
+    $('#d-close', d).onclick = () => d.close();
+    $('#d-new', d).onclick = () => { d.close(); newListDialog(); };
+  });
 }
 function renderChrome() {
   const l = curList(), st = S.status;
   $('#title').textContent = l ? l.name : 'Marknadsradar';
   $('#subtitle').textContent = l ? (l.description || '') : 'Skapa din första lista till vänster.';
   const pr = st && st.running ? `<div><div class="progress"><div style="width:${st.total ? Math.round(100 * st.done / st.total) : 5}%"></div></div><div class="mut" style="font-size:11px;margin-top:3px">${esc(st.phase)} ${st.done}/${st.total}</div></div>` : '';
-  $('#actions').innerHTML = `${pr}<button class="btn primary" id="btn-refresh" ${st && st.running ? 'disabled' : ''}>↻ Uppdatera</button><button class="btn" id="btn-settings">⚙ Inställningar</button>`;
+  $('#actions').innerHTML = `${pr}<button class="btn primary" id="btn-refresh" aria-label="Uppdatera kurser" ${st && st.running ? 'disabled' : ''}><span class="ic">↻</span><span class="tx">Uppdatera</span></button><button class="btn" id="btn-settings" aria-label="Inställningar"><span class="ic">⚙</span><span class="tx">Inställningar</span></button>`;
   $('#btn-refresh').onclick = async () => { await api('/refresh', { method: 'POST', body: { full: false } }); await loadStatus(); };
   $('#btn-settings').onclick = settingsDialog;
   if (typeof renderGameChip === 'function') renderGameChip();
   const last = st && st.last_refresh ? new Date(st.last_refresh).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) : 'aldrig';
+  $('#stamp').textContent = st && st.running ? `Hämtar data… ${st.done}/${st.total}` : `Uppdaterad ${last}${st && st.provider === 'demo' ? ' · demodata' : ''}`;
   $('#side-foot').innerHTML = `<div><span class="dot ${st && st.running ? 'busy' : ''}"></span>${st && st.running ? 'Hämtar data…' : 'Redo'}</div>
     <div>Källa: ${esc(st ? st.provider : '')}</div><div>Uppdaterad: ${last}</div>
     <div>${st && st.interval_minutes > 0 ? `Auto: var ${st.interval_minutes}:e min` : 'Auto-uppdatering av'}</div>`;
 }
 async function renderView() {
   const rid = ++S.rid, v = $('#view');
-  if (!curList() && LIST_TABS.includes(S.tab)) { v.innerHTML = '<div class="empty">Inga listor ännu. Klicka på “+ Ny lista” för att skapa en.</div>'; return; }
+  if (!curList() && LIST_TABS.includes(S.tab)) { v.innerHTML = '<div class="empty">Inga listor ännu. Tryck på “+ Ny lista” för att skapa en.</div>'; return; }
   if (typeof track === 'function') track('tab', S.tab);
   v.innerHTML = '<div class="loading">Laddar…</div>';
   try {
@@ -374,10 +423,10 @@ async function viewOverview(v, rid) {
     <div class="card"><div class="lbl">Index ${bm ? esc(bm.ticker) : ''}${info('index')}</div><div class="big ${bm && !bm.missing ? cls(bm.r_1m) : ''}">${bm && !bm.missing ? pct(bm.r_1m) : '–'}</div><div class="small">${bm && !bm.missing ? `1 mån · ${pct(bm.r_ytd)} i år` : 'ingen data / inget index valt'}</div></div>
     <div class="card"><div class="lbl">Signalläge i listan${info('signal')}</div><div class="big"><span class="pos">${ss.positive}▲</span> <span class="mut">${ss.neutral}■</span> <span class="neg">${ss.negative}▼</span></div><div class="small">positiva · neutrala · negativa (regelbaserat)</div></div>
   </div>
-  ${ov.missing.length ? `<div class="panel" style="border-color:rgba(232,179,74,.4)"><span class="neg">Saknar kursdata:</span> ${ov.missing.map(esc).join(', ')} <span class="mut">– tryck “Uppdatera” eller kontrollera tickern (svenska aktier slutar på .ST).</span></div>` : ''}
+  ${ov.missing.length ? `<div class="panel" style="border-color:rgba(184,140,20,.4)"><span class="neg">Saknar kursdata:</span> ${ov.missing.map(esc).join(', ')} <span class="mut">– tryck “Uppdatera” eller kontrollera tickern (svenska aktier slutar på .ST).</span></div>` : ''}
   <div class="panel">
     <div class="panel-head"><div><h3>Sektor- och temavärmekarta${info('heatmap')}</h3><div class="hint" style="margin:0">Likaviktad${info('equalweight')} avkastning${info('ret')} per grupp${info('group')} · senaste kursdatum ${esc(upd)} · klicka på en rad för att filtrera värdepapperen nedan</div></div>
-    <button class="btn sm" id="btn-listset">⚙ Redigera lista</button></div>
+    <button class="btn sm" id="btn-listset">Redigera lista</button></div>
     <div class="tbl-scroll"><table class="heat"><thead><tr><th class="l">Grupp</th><th>Antal</th>${PER.map(([, l]) => `<th>${l}</th>`).join('')}<th>Rel. 1m${info('rel')}</th><th>Rel. 3m${info('rel')}</th></tr></thead><tbody>
     ${bm && !bm.missing ? `<tr class="bm"><td class="grp">${esc(bm.ticker)} (index)</td><td></td>${PER.map(([k]) => `<td class="cell" style="${heat(bm[k], k)}">${pct(bm[k])}</td>`).join('')}<td></td><td></td></tr>` : ''}
     ${ov.groups.map(g => `<tr class="click ${S.groupFilter === g.group ? 'sel' : ''}" data-g="${esc(g.group)}"><td class="grp">${esc(g.group)}</td><td class="mut">${g.count}</td>${PER.map(([k]) => `<td class="cell" style="${heat(g[k], k)}">${pct(g[k])}</td>`).join('')}<td class="cell" style="${heat(g.rs_1m, 'rs_1m')}">${pp(g.rs_1m)}</td><td class="cell" style="${heat(g.rs_3m, 'rs_3m')}">${pp(g.rs_3m)}</td></tr>`).join('')}
@@ -413,11 +462,11 @@ function drawBar(ov) {
   const wrap = $('#ch-bar').parentElement; wrap.style.height = Math.max(200, Math.min(900, data.length * 28 + 70)) + 'px';
   mkChart('ch-bar', {
     type: 'bar',
-    data: { labels: data.map(d => d.n), datasets: [{ data: data.map(d => d.v), backgroundColor: data.map(d => d.v >= 0 ? 'rgba(47,192,122,.75)' : 'rgba(240,96,93,.75)'), borderRadius: 4 }] },
+    data: { labels: data.map(d => d.n), datasets: [{ data: data.map(d => d.v), backgroundColor: data.map(d => d.v >= 0 ? 'rgba(14,150,108,.75)' : 'rgba(214,70,40,.75)'), borderRadius: 4 }] },
     options: {
       indexAxis: 'y', maintainAspectRatio: false, animation: { duration: 250 },
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${pct(c.parsed.x)}${bm != null ? '  (index ' + pct(bm) + ')' : ''}` } } },
-      scales: { x: { ticks: { callback: v => v + ' %' }, grid: { color: '#1d2736' } }, y: { grid: { display: false }, ticks: { autoSkip: false } } },
+      scales: { x: { ticks: { callback: v => v + ' %' }, grid: { color: '#d5e1e5' } }, y: { grid: { display: false }, ticks: { autoSkip: false } } },
     },
   });
 }
@@ -498,13 +547,13 @@ async function viewCompare(v, rid) {
   const B = bench ? d.series[bench] : null;
   const val = (s, i) => c.rel && B ? s[i] / B[i] * 100 : s[i];
   const ds = sel.filter(t => d.series[t]).map((t, i) => ({ label: t, data: d.series[t].map((_, j) => val(d.series[t], j)), borderColor: PALETTE[i % PALETTE.length], backgroundColor: PALETTE[i % PALETTE.length], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: .15 }));
-  if (bench && !c.rel && B) ds.push({ label: bench + ' (index)', data: B, borderColor: '#c9d1e0', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, tension: .15 });
+  if (bench && !c.rel && B) ds.push({ label: bench + ' (index)', data: B, borderColor: '#7a8e98', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, tension: .15 });
   mkChart('ch-cmp', {
     type: 'line', data: { labels: d.dates, datasets: ds },
     options: {
       maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: { duration: 250 },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: x => ` ${x.dataset.label}: ${nf(x.parsed.y, 1)} (${pct(x.parsed.y - 100)})` } } },
-      scales: { x: { ticks: { maxTicksLimit: 8, autoSkip: true }, grid: { display: false } }, y: { grid: { color: '#1d2736' } } },
+      scales: { x: { ticks: { maxTicksLimit: 8, autoSkip: true }, grid: { display: false } }, y: { grid: { color: '#d5e1e5' } } },
     },
   });
   const rowsT = ds.map(s => ({ n: s.label, ch: s.data[s.data.length - 1] - 100 })).sort((a, b) => b.ch - a.ch);
@@ -576,7 +625,7 @@ async function viewStock(v, rid) {
   $('#st-body').innerHTML = guide('stock') + `
   <div class="stock-head"><div><div><span class="tk" style="font-size:20px">${esc(d.ticker)}</span> <span class="mut" style="font-size:16px">${esc(d.name)}</span></div>
     <div style="margin-top:6px">${[...(d.lists || []).map(x => `<span class="tag">${esc(x)}</span>`), i.sector ? `<span class="tag">${esc(i.sector)}</span>` : '', i.industry ? `<span class="tag">${esc(i.industry)}</span>` : '', i.exchange ? `<span class="tag">${esc(i.exchange)}</span>` : ''].join('')}</div></div>
-    <div style="text-align:right"><div class="px">${nf(m.last, 2)} <span class="mut" style="font-size:15px">${esc(cur)}</span></div><div style="margin:4px 0"><button class="btn sm" id="st-journal">📝 Logga beslut</button></div><div class="${cls(m.r_1d)}">${pct(m.r_1d, 2)} idag · <span class="mut">${esc(m.last_date)}</span></div></div></div>
+    <div style="text-align:right"><div class="px">${nf(m.last, 2)} <span class="mut" style="font-size:15px">${esc(cur)}</span></div><div style="margin:4px 0"><button class="btn sm" id="st-journal">Logga beslut</button></div><div class="${cls(m.r_1d)}">${pct(m.r_1d, 2)} idag · <span class="mut">${esc(m.last_date)}</span></div></div></div>
   ${signalPanel(sg, d.signal_basis)}
   <div class="panel"><div class="panel-head"><h3>Kursutveckling${info('pricechart')}</h3><div class="seg" id="seg-sr">${ranges.map(([k, l]) => `<button data-v="${k}" class="${st.range === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="chart-wrap tall"><canvas id="ch-px"></canvas></div></div>
@@ -637,16 +686,16 @@ function drawPrice(s, cur) {
   mkChart('ch-px', {
     data: {
       labels: s.dates, datasets: [
-        { type: 'line', label: 'Kurs', data: s.close, borderColor: '#5aa0ff', borderWidth: 2, pointRadius: 0, tension: .1, yAxisID: 'y', order: 1, fill: true, backgroundColor: ctx => { const { ctx: c, chartArea: a } = ctx.chart; if (!a) return 'transparent'; const g = c.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, 'rgba(90,160,255,.22)'); g.addColorStop(1, 'rgba(90,160,255,0)'); return g; } },
-        { type: 'line', label: 'SMA 50', data: s.sma50, borderColor: '#e8b34a', borderWidth: 1.3, borderDash: [5, 4], pointRadius: 0, yAxisID: 'y', order: 2 },
-        { type: 'line', label: 'SMA 200', data: s.sma200, borderColor: '#b07cff', borderWidth: 1.3, borderDash: [5, 4], pointRadius: 0, yAxisID: 'y', order: 3 },
-        { type: 'bar', label: 'Volym', data: s.volume, backgroundColor: 'rgba(137,149,168,.25)', yAxisID: 'yv', order: 4 },
+        { type: 'line', label: 'Kurs', data: s.close, borderColor: '#1b5e8c', borderWidth: 2, pointRadius: 0, tension: .1, yAxisID: 'y', order: 1, fill: true, backgroundColor: ctx => { const { ctx: c, chartArea: a } = ctx.chart; if (!a) return 'transparent'; const g = c.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, 'rgba(27,94,140,.22)'); g.addColorStop(1, 'rgba(27,94,140,0)'); return g; } },
+        { type: 'line', label: 'SMA 50', data: s.sma50, borderColor: '#d98e04', borderWidth: 1.3, borderDash: [5, 4], pointRadius: 0, yAxisID: 'y', order: 2 },
+        { type: 'line', label: 'SMA 200', data: s.sma200, borderColor: '#6b4fb3', borderWidth: 1.3, borderDash: [5, 4], pointRadius: 0, yAxisID: 'y', order: 3 },
+        { type: 'bar', label: 'Volym', data: s.volume, backgroundColor: 'rgba(75,97,110,.25)', yAxisID: 'yv', order: 4 },
       ]
     },
     options: {
       maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: { duration: 250 },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => c.dataset.label === 'Volym' ? ` Volym: ${nf(c.parsed.y / 1e6, 2)} mn` : ` ${c.dataset.label}: ${nf(c.parsed.y, 2)} ${cur}` } } },
-      scales: { x: { ticks: { maxTicksLimit: 8, autoSkip: true }, grid: { display: false } }, y: { position: 'right', grid: { color: '#1d2736' } }, yv: { display: false, max: maxV * 5, min: 0 } },
+      scales: { x: { ticks: { maxTicksLimit: 8, autoSkip: true }, grid: { display: false } }, y: { position: 'right', grid: { color: '#d5e1e5' } }, yv: { display: false, max: maxV * 5, min: 0 } },
     },
   });
 }
@@ -655,15 +704,15 @@ function drawQuarters(q, cur) {
   mkChart('ch-q', {
     data: {
       labels: qs.map(x => x.date), datasets: [
-        { type: 'bar', label: 'Omsättning', data: qs.map(x => x.revenue), backgroundColor: 'rgba(90,160,255,.7)', borderRadius: 4, yAxisID: 'y' },
-        { type: 'bar', label: 'Nettoresultat', data: qs.map(x => x.net_income), backgroundColor: 'rgba(47,192,122,.7)', borderRadius: 4, yAxisID: 'y' },
-        { type: 'line', label: 'Rörelsemarginal %', data: qs.map(x => x.revenue && x.operating_income != null ? x.operating_income / x.revenue * 100 : null), borderColor: '#e8b34a', backgroundColor: '#e8b34a', borderWidth: 2, pointRadius: 4, yAxisID: 'ym' },
+        { type: 'bar', label: 'Omsättning', data: qs.map(x => x.revenue), backgroundColor: 'rgba(27,94,140,.7)', borderRadius: 4, yAxisID: 'y' },
+        { type: 'bar', label: 'Nettoresultat', data: qs.map(x => x.net_income), backgroundColor: 'rgba(14,150,108,.7)', borderRadius: 4, yAxisID: 'y' },
+        { type: 'line', label: 'Rörelsemarginal %', data: qs.map(x => x.revenue && x.operating_income != null ? x.operating_income / x.revenue * 100 : null), borderColor: '#d98e04', backgroundColor: '#d98e04', borderWidth: 2, pointRadius: 4, yAxisID: 'ym' },
       ]
     },
     options: {
       maintainAspectRatio: false, animation: { duration: 250 },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => c.dataset.yAxisID === 'ym' ? ` ${c.dataset.label}: ${nf(c.parsed.y, 1)} %` : ` ${c.dataset.label}: ${money(c.parsed.y, cur)}` } } },
-      scales: { x: { grid: { display: false } }, y: { grid: { color: '#1d2736' }, ticks: { callback: v => money(v) } }, ym: { position: 'right', grid: { display: false }, ticks: { callback: v => v + ' %' } } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: '#d5e1e5' }, ticks: { callback: v => money(v) } }, ym: { position: 'right', grid: { display: false }, ticks: { callback: v => v + ' %' } } },
     },
   });
 }
@@ -675,7 +724,7 @@ async function viewClaude(v, rid) {
   const prompt = 'Läs bifogad marknadsradar-fil och ge en analys av marknadsläget: sektorrotation, marknadsbredd, vilka grupper som leder och släpar, tydliga signaler (RSI, 200-dagars, 52-veckorshögsta), samt vad kvartalsrapporterna säger. Skilj tydligt på fakta ur datan och dina tolkningar, och lyft vad som är osäkert.';
   v.innerHTML = guide('claude') + `<div class="panel"><h3>Exportera marknadsläget till Claude</h3>
     <div class="hint">Allt i appen – alla listor, mätetal, rapportsammanfattningar, kommande rapporter och dina anteckningar – samlas i en fil som Claude kan läsa.</div>
-    <div class="row-add"><a class="btn primary" href="/api/snapshot/download?fmt=md" style="text-decoration:none">⬇ Ladda ner Markdown</a><a class="btn" href="/api/snapshot/download?fmt=json" style="text-decoration:none">⬇ Ladda ner JSON</a><button class="btn" id="cp-md">Kopiera Markdown</button></div>
+    <div class="row-add"><a class="btn primary" href="/api/snapshot/download?fmt=md" style="text-decoration:none">Ladda ner Markdown</a><a class="btn" href="/api/snapshot/download?fmt=json" style="text-decoration:none">Ladda ner JSON</a><button class="btn" id="cp-md">Kopiera Markdown</button></div>
     <ol style="line-height:1.8;color:var(--muted)">
       <li>Klicka <b>Uppdatera</b> så att datan är färsk.</li>
       <li>Ladda upp filen i ett Claude-samtal (eller i ditt Akt-handel-projekt) – eller klistra in texten.</li>
