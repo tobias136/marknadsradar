@@ -51,7 +51,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          MR_VERSION_CODE=${{ github.run_number }} ./gradlew --no-daemon assembleDebug
 
       - name: Spara APK
         uses: actions/upload-artifact@v4

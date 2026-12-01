@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         root.setBackgroundColor(Color.parseColor("#E9F0F2"))
         root.fitsSystemWindows = true
         web = WebView(this)
+        web.clearCache(true)  // rensa gamla filer efter en uppdatering
         web.setBackgroundColor(Color.parseColor("#E9F0F2"))
         web.visibility = android.view.View.INVISIBLE
         status = TextView(this).apply {
@@ -76,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         with(web.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
-            cacheMode = WebSettings.LOAD_DEFAULT
+            cacheMode = WebSettings.LOAD_NO_CACHE
             mediaPlaybackRequiresUserGesture = true
         }
         web.webViewClient = object : WebViewClient() {

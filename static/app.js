@@ -156,11 +156,12 @@ const GUIDES = {
     <li>Varje kort visar nivå, utveckling och var nivån ligger i sitt 1-årsspann (0 % = lägsta på året, 100 % = högsta).</li>
     <li><b>VIX</b>${info('vix')}, <b>räntekurvan</b>${info('yieldcurve')} och <b>kreditoron</b>${info('spreads')} är de som oftast ger tidiga varningar.</li></ol>
     <p class="mut">Makro ger sammanhang, inte köp- eller säljsignaler. Det beskriver nuläget och förutspår inget.</p>`,
-  backtest: () => `<p><b>Syftet:</b> ta reda på om signalbetyget faktiskt haft något samband med vad som hände efteråt, i stället för att bara tro på det.</p>
-    <ol><li>Appen räknar ut vilket betyg varje aktie hade varje dag bakåt i tiden och mäter vad som hände de följande dagarna${info('forward')}.</li>
-    <li>Titta på <b>Slutsats</b> överst. Är z${info('zscore')} under 2 är skillnaden inom vad slumpen kan ge.</li>
-    <li>Jämför strategin med att bara äga${info('strategy')}: mindre nedgång brukar kosta avkastning.</li>
-    <li><b>Läs förbehållen längst ned.</b> De är viktigare än siffrorna: urvalsfel${info('survivorship')}, överanpassning${info('overfit')} och kort historik.</li></ol>`,
+  backtest: () => `<p><b>Syftet:</b> ta reda på om signalbetyget faktiskt sagt något om vad som hände efteråt, i stället för att bara tro på det.</p>
+    <ol><li><b>Så görs testen:</b> appen går tillbaka i tiden, ser vilket betyg varje aktie hade varje dag och mäter hur det gick de följande dagarna${info('forward')}. Du väljer själv hur långt fram (1 vecka, 1 månad eller 3 månader).</li>
+    <li><b>Tabellen:</b> dagarna sorteras efter betyget aktien hade. Jämför snittet efteråt för högt och lågt betyg med raden <i>Alla dagar</i>.</li>
+    <li><b>z-värdet${info('zscore')}</b> står i rutan <b>Slutsats</b> överst. Under 2 kan skillnaden vara slump. Över 2 är det ett stöd, inget bevis.</li>
+    <li><b>Strategin${info('strategy')}</b> visar hur det gått om du bara ägt när betyget var högt, jämfört med att alltid äga.</li>
+    <li><b>Förbehållen</b> längst ned är viktigare än siffrorna: urvalsfel${info('survivorship')}, överanpassning${info('overfit')} och kort historik.</li></ol>`,
   journal: () => `<p><b>Syftet:</b> lära dig av dina beslut. Skriv ner varför du agerar <i>innan</i> du vet utgången, och granska sedan.</p>
     <ol><li>Skriv en <b>tes</b>${info('thesis')} och vad som skulle få dig att ändra dig${info('invalid')}.</li>
     <li>När granskningsdatum passerat får du en påminnelse. Bedöm <i>processen</i>, inte bara vinsten.</li>

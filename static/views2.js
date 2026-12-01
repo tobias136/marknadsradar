@@ -27,13 +27,38 @@ async function viewMacro(v, rid) {
 }
 
 /* ============================================================ BACKTEST */
+/* z-värdet visas alltid, även när testet har för få observationer (då som osäkert) */
+function zRow(z, level) {
+  if (z == null || isNaN(z)) return '';
+  const pos = Math.max(0, Math.min(100, (z + 1) / 4 * 100));
+  return `<div class="zrow"><div class="zl">z-värde <b>${nf(z, 1)}</b>${level === 'few' ? ' <span class="mut">(osäkert: för få mätningar)</span>' : ''}</div>
+    <div class="zbar" role="img" aria-label="z-värde ${nf(z, 1)}"><span class="z0">Slump</span><span class="z1">Antydan</span><span class="z2">Troligt</span><i style="left:${pos}%"></i></div>
+    <div class="zleg">z är skillnaden mellan hög- och lågbetyg delat med osäkerheten. Under 2 kan det vara slump. Över 2 är det ett stöd, inget bevis.</div></div>`;
+}
+function btReading(r) {
+  const b = r.baseline, p = r.groups && r.groups.pos, n = r.groups && r.groups.neg, h = r.horizon;
+  if (!p || !n || !p.n || !n.n) return '<div class="hint">Läs tabellen så här: om betyget har värde ska grupperna med högt betyg ligga över raden Alla dagar och grupperna med lågt betyg under.</div>';
+  return `<div class="reading"><b>Så läser du tabellen med dina siffror</b>
+    <p>Alla dagar tillsammans gav i snitt ${pct(b.avg, 1)} på ${h} handelsdagar. Det är jämförelsen.</p>
+    <p>Efter <b>positiva</b> betyg (+20 eller högre) blev snittet ${pct(p.avg, 1)}, alltså ${pp(p.avg - b.avg, 1)} mot alla dagar. Efter <b>negativa</b> betyg (−20 eller lägre) blev det ${pct(n.avg, 1)}, alltså ${pp(n.avg - b.avg, 1)}.</p>
+    <p class="mut">Har betyget värde ska positiva ligga över och negativa under. Men det räknas bara som ett stöd om z-värdet ovan är minst 2.</p></div>`;
+}
+function btStrategyText(s) {
+  const better = s.ret_strategy > s.ret_bh, safer = Math.abs(s.dd_strategy) < Math.abs(s.dd_bh);
+  const verdict = better && safer ? 'Betyget gav både högre avkastning och mindre nedgång. Det är ovanligt, så misstänk urvalsfel eller kort historik.'
+    : safer ? 'Betyget gav lägre avkastning men mindre nedgång: du byter avkastning mot lugnare resa.'
+    : better ? 'Betyget gav högre avkastning men inte mindre nedgång.'
+    : 'Betyget gav lägre avkastning och ingen mindre nedgång: det hjälpte inte i det här urvalet.';
+  return `Att följa betyget gav ${pct(s.ret_strategy, 0)} mot ${pct(s.ret_bh, 0)} för att alltid äga. Största nedgång: ${pct(s.dd_strategy, 0, false)} mot ${pct(s.dd_bh, 0, false)}. ${verdict}`;
+}
+
 async function viewBacktest(v, rid) {
   const bt = S.bt || (S.bt = { h: 21 });
   const lst = curList();
-  const hs = [[5, '1 vecka (5 d)'], [21, '1 månad (21 d)'], [63, '3 månader (63 d)']];
+  const hs = [[5, '1 vecka'], [21, '1 månad'], [63, '3 månader']];
   v.innerHTML = guide('backtest') + `<div class="panel"><div class="panel-head"><div><h3>Backtest av signalbetyget${info('backtest')}</h3>
-    <div class="hint" style="margin:0">Lista: <b>${esc(lst.name)}</b> · testar den tekniska delen (trend, momentum, relativ styrka). Mäter vad som hände ${info('forward')} efter varje signal.</div></div>
-    <div class="seg" id="seg-h">${hs.map(([k, l]) => `<button data-v="${k}" class="${bt.h === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="hint" style="margin:6px 0 0;max-width:64ch">Appen går tillbaka i tiden. För varje dag ser den vilket signalbetyg varje aktie i <b>${esc(lst.name)}</b> hade, och mäter hur det gick de följande dagarna${info('forward')}. Sedan jämförs aktierna med högt och lågt betyg. Bara den tekniska delen testas: trend, momentum och relativ styrka.</div></div>
+    <div><div class="small mut" style="margin:0 0 4px 4px">Mät utvecklingen efter</div><div class="seg" id="seg-h">${hs.map(([k, l]) => `<button data-v="${k}" class="${bt.h === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
     <div id="bt-body" class="loading">Räknar på historiken… (några sekunder)</div></div>`;
   bindGuides();
   $$('#seg-h button').forEach(b => b.onclick = () => { bt.h = +b.dataset.v; renderView(); });
@@ -50,23 +75,27 @@ async function viewBacktest(v, rid) {
     <td>${st.beat == null ? '–' : nf(st.beat, 0) + ' %'}</td><td class="${cls(extra)}">${extra === '' || extra == null ? '–' : pp(extra, 2)}</td></tr>`;
   const s = r.strategy;
   body.innerHTML = `
-    <div class="invalid" style="margin:0 0 14px;border-color:${lvl === 'pos' ? 'rgba(14,150,108,.4)' : lvl === 'neg' ? 'rgba(214,70,40,.4)' : 'rgba(184,140,20,.3)'}">
-      <b>Slutsats${info('zscore')}:</b> ${esc(r.edge.text || '')}</div>
-    <div class="small mut" style="margin-bottom:8px">${r.tickers_used} av ${r.tickers_total} värdepapper hade tillräcklig historik · ${r.samples.toLocaleString('sv-SE')} dag-observationer · framåt ${r.horizon} handelsdagar${r.skipped.length ? ` · för lite historik: ${esc(r.skipped.join(', '))}` : ''}</div>
-    <div class="tbl-scroll"><table><thead><tr><th class="l">Betyg den dagen</th><th>Dagar</th><th>Oberoende ≈</th><th>Snitt efteråt${info('forward')}</th><th>Andel positiva${info('hitrate')} (95 %-intervall)</th><th>Slog indexet</th><th>Mot alla dagar</th></tr></thead><tbody>
+    <div class="verdict v-${lvl}">
+      <div class="vh">Slutsats${info('zscore')}</div>
+      <div class="vt">${esc(r.edge.text || '')}</div>
+      ${zRow(r.edge.z, r.edge.level)}</div>
+    <div class="small mut" style="margin-bottom:8px">${r.tickers_used} av ${r.tickers_total} värdepapper med tillräcklig historik · ${r.samples.toLocaleString('sv-SE')} mätpunkter (en per aktie och dag) · utfallet mäts ${r.horizon} handelsdagar framåt${r.skipped.length ? ` · för lite historik: ${esc(r.skipped.join(', '))}` : ''}</div>
+    <div class="tbl-scroll"><table><thead><tr><th class="l">Betyget var</th><th>Antal dagar</th><th>Verkliga mätningar${info('forward')}</th><th>Snitt efteråt</th><th>Gick upp i${info('hitrate')} (95 %-intervall)</th><th>Slog indexet</th><th>Skillnad mot snittet</th></tr></thead><tbody>
       ${row('<i>Alla dagar (jämförelse)</i>', base)}
       ${r.buckets.map(b => row(esc(b.label), b, b.excess)).join('')}</tbody></table></div>
-    <div class="hint">Läs så här: om betyget haft värde bör “Starkt positivt” ligga tydligt över “Alla dagar” och “Starkt negativt” under. Se förbehållen längre ned innan du drar slutsatser.</div>
+    ${btReading(r)}
 
-    <h3 style="margin-top:20px">Enkel strategi mot att bara äga${info('strategy')}</h3>
+    <h3 style="margin-top:22px">Hade det lönat sig att följa betyget?${info('strategy')}</h3>
+    <div class="hint" style="max-width:66ch">Jämförelse: äga aktierna bara de dagar betyget är +20 eller högre (annars kassa), mot att alltid äga. Jämnt viktat över listan.</div>
     <div class="cards">
-      <div class="card"><div class="lbl">Strategi: äg vid ≥ +20</div><div class="big ${cls(s.ret_strategy)}">${pct(s.ret_strategy, 0)}</div><div class="small">största nedgång ${pct(s.dd_strategy, 0, false)}</div></div>
-      <div class="card"><div class="lbl">Bara äga</div><div class="big ${cls(s.ret_bh)}">${pct(s.ret_bh, 0)}</div><div class="small">största nedgång ${pct(s.dd_bh, 0, false)}</div></div>
-      <div class="card"><div class="lbl">Ägd tid</div><div class="big">${nf(s.invested, 0)} %</div><div class="small">${nf(s.trades_per_year, 1)} byten per år</div></div>
-      <div class="card"><div class="lbl">Slog att äga</div><div class="big">${s.wins}/${s.n}</div><div class="small">värdepapper, ${esc(s.from)} – ${esc(s.to)}</div></div>
+      <div class="card"><div class="lbl">Följa betyget (äga vid ≥ +20)</div><div class="big ${cls(s.ret_strategy)}">${pct(s.ret_strategy, 0)}</div><div class="small">största nedgång ${pct(s.dd_strategy, 0, false)}</div></div>
+      <div class="card"><div class="lbl">Alltid äga</div><div class="big ${cls(s.ret_bh)}">${pct(s.ret_bh, 0)}</div><div class="small">största nedgång ${pct(s.dd_bh, 0, false)}</div></div>
+      <div class="card"><div class="lbl">Tid i marknaden</div><div class="big">${nf(s.invested, 0)} %</div><div class="small">${nf(s.trades_per_year, 1)} byten per år</div></div>
+      <div class="card"><div class="lbl">Betyget slog att äga hos</div><div class="big">${s.wins} av ${s.n}</div><div class="small">värdepapper, ${esc(s.from)} – ${esc(s.to)}</div></div>
     </div>
+    <div class="hint" style="margin-top:10px;max-width:66ch">${btStrategyText(s)}</div>
     <div class="chart-wrap short" style="margin-top:12px"><canvas id="ch-bt"></canvas></div>
-    <div class="tbl-scroll" style="margin-top:12px"><table><thead><tr><th class="l">Värdepapper</th><th>Strategi</th><th>Äga</th><th>Nedgång strategi</th><th>Nedgång äga</th><th>Ägd tid</th><th>Betyg nu</th></tr></thead><tbody>
+    <div class="tbl-scroll" style="margin-top:12px"><table><thead><tr><th class="l">Värdepapper</th><th>Följa betyget</th><th>Alltid äga</th><th>Nedgång (betyget)</th><th>Nedgång (äga)</th><th>Tid i marknaden</th><th>Betyg nu</th></tr></thead><tbody>
       ${r.per_ticker.map(p => `<tr class="click" data-t="${esc(p.ticker)}"><td class="l tk">${esc(p.ticker)}</td><td class="${cls(p.ret_strategy)}">${pct(p.ret_strategy, 0)}</td><td class="${cls(p.ret_bh)}">${pct(p.ret_bh, 0)}</td><td>${pct(p.dd_strategy, 0, false)}</td><td>${pct(p.dd_bh, 0, false)}</td><td>${nf(p.invested, 0)} %</td><td>${p.last_score == null ? '–' : (p.last_score > 0 ? '+' : '') + p.last_score}</td></tr>`).join('')}</tbody></table></div>
 
     <div class="invalid" style="margin-top:18px"><b>Förbehåll: läs innan du drar slutsatser${info('overfit')}</b>

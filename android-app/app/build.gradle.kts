@@ -12,8 +12,10 @@ android {
         applicationId = "com.marknadsradar.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Bygget på GitHub sätter MR_VERSION_CODE till körningens nummer, så varje APK är en uppdatering av den förra.
+        val vc = (System.getenv("MR_VERSION_CODE") ?: "1").toIntOrNull() ?: 1
+        versionCode = vc
+        versionName = "1.$vc"
         // arm64-v8a: alla moderna telefoner (och en mindre fil att ladda ner).
         ndk { abiFilters += listOf("arm64-v8a") }
     }

@@ -696,7 +696,7 @@ const GLOSSARY = {
   zscore: {
     t: 'Statistisk säkerhet (z)', cat: 'Backtest & journal',
     s: 'Hur många “slumpmässiga svängningar” en skillnad är värd. Ungefär 2 eller mer räknas som hållbart.',
-    what: 'När två grupper har olika snitt kan det bero på verklig skillnad eller på slump. z-värdet delar skillnaden med osäkerheten. Nära 0 betyder att skillnaden lika gärna kan vara slump.',
+    what: 'När två grupper har olika snitt kan det bero på verklig skillnad eller på slump. z-värdet delar skillnaden med osäkerheten. Nära 0 betyder att skillnaden lika gärna kan vara slump. I appen finns z-värdet i rutan Slutsats överst på fliken Backtest, med en skala under som visar om det är slump, antydan eller troligt samband.',
     read: [['z under 1', 'Inget tydligt samband: kan vara ren slump.'], ['z 1 till 2', 'Antydan, men inte säker.'], ['z över 2', 'Skillnaden är ovanligt stor för att vara slump. Även då är det inget bevis om framtiden.']],
     ex: 'Positiva signaler gav +1,6 % per månad, negativa +1,2 %. Skillnaden +0,4 punkter har z = 0,6, alltså inom slumpens ram.',
     watch: 'Appens z-värden är optimistiska eftersom mätfönstren överlappar och aktier rör sig ihop.',

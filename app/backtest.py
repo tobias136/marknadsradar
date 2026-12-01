@@ -194,22 +194,22 @@ def run(lid: int, h: int = 21) -> dict:
         small = min(p["n_eff"], q["n_eff"]) < 30
         if small:
             edge["level"], edge["text"] = "few", (
-                f"För få oberoende observationer (positiva ≈ {_s(p['n_eff'], 0)}, negativa ≈ {_s(q['n_eff'], 0)}) för att säga något. "
-                "Lägg till fler värdepapper eller vänta på mer historik.")
+                f"För få oberoende mätningar för att dra någon slutsats: ungefär {_s(p['n_eff'], 0)} efter positiva betyg och {_s(q['n_eff'], 0)} efter negativa. "
+                "Minst 30 av varje behövs. Välj kortare mätperiod ovan, lägg till fler värdepapper eller vänta på mer historik.")
         elif z is not None and z >= 2 and diff > 0:
             edge["level"], edge["text"] = "support", (
-                f"I det här urvalet följdes positiva signaler av {_s(diff)} procentenheter högre avkastning per {h} handelsdagar än negativa (z ≈ {_s(z)}). "
-                "Det är ett stöd, inte ett bevis. Se förbehållen nedan: överlapp, få marknadsregimer och urval av dagens bolag gör att siffran troligen är för optimistisk.")
+                f"Efter positiva betyg gick det i snitt {_s(diff)} procentenheter bättre än efter negativa, mätt {h} handelsdagar framåt. "
+                "Det är ett stöd för att betyget har värde i det här urvalet, men inget bevis. Läs förbehållen längst ned: siffran är troligen för optimistisk.")
         elif z is not None and z >= 1 and diff > 0:
             edge["level"], edge["text"] = "hint", (
-                f"En antydan: positiva signaler följdes av {_s(diff)} procentenheter högre avkastning än negativa, men skillnaden är inte statistiskt säker (z ≈ {_s(z)}).")
+                f"Svag antydan: positiva betyg följdes av {_s(diff)} procentenheter bättre utveckling än negativa, men skillnaden är inte säker nog för att skilja från slump.")
         elif z is not None and z <= -1:
             edge["level"], edge["text"] = "reverse", (
-                f"Omvänt mönster: negativa signaler följdes av bättre avkastning ({_s(diff)} procentenheter). Reglerna fungerade inte i det här urvalet, "
-                "eller så dominerar återgång mot medel. Lita inte på betyget som köp/sälj-signal här.")
+                f"Tvärtom: efter negativa betyg gick det bättre ({_s(diff)} procentenheter). Betyget fungerade inte som köp- eller säljsignal i det här urvalet. "
+                "Det kan bero på att kurser ofta vänder efter fall.")
         else:
             edge["level"], edge["text"] = "none", (
-                f"Inget tydligt samband: skillnaden mellan positiva och negativa signaler är {_s(diff)} procentenheter (z ≈ {_s(0 if z is None else z)}), vilket är inom vad slumpen kan ge.")
+                f"Inget tydligt samband: skillnaden mellan positiva och negativa betyg ({_s(diff)} procentenheter) ryms inom vad slumpen kan ge.")
     out["edge"] = edge
 
     # strategi mot buy-and-hold (jämnt viktat över listans värdepapper)

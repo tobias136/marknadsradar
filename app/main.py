@@ -59,6 +59,17 @@ async def access_key(request, call_next):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": "Åtkomstnyckel krävs"}, status_code=401)
     return PlainTextResponse(_LOGIN, status_code=401, media_type="text/html")
+
+
+@app.middleware("http")
+async def no_cache_web(request, call_next):
+    """Webbfilerna ligger lokalt, så de behöver aldrig cachas. Annars kan en uppdaterad app visa gamla filer."""
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
